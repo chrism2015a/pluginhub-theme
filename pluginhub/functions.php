@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *  - x.1.x : new features (new templates, options, integrations)
  *  - x.x.1 : minor changes and bug fixes
  */
-define( 'PLUGINHUB_VERSION', '1.0.0' );
+define( 'PLUGINHUB_VERSION', '1.0.1' );
 
 define( 'PLUGINHUB_DIR', get_template_directory() );
 define( 'PLUGINHUB_URI', get_template_directory_uri() );
