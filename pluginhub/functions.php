@@ -17,14 +17,14 @@ if ( ! defined( 'ABSPATH' ) ) {
  *  - x.1.x : new features (new templates, options, integrations)
  *  - x.x.1 : minor changes and bug fixes
  */
-define( 'PLUGINHUB_VERSION', '1.1.0' );
+define( 'PLUGINHUB_VERSION', '1.2.0' );
 
 define( 'PLUGINHUB_DIR', get_template_directory() );
 define( 'PLUGINHUB_URI', get_template_directory_uri() );
 
 require PLUGINHUB_DIR . '/inc/template-tags.php';
 require PLUGINHUB_DIR . '/inc/customizer.php';
-require PLUGINHUB_DIR . '/inc/plugin-cpt.php';
+require PLUGINHUB_DIR . '/inc/woocommerce.php';
 
 /**
  * Theme setup.
@@ -120,6 +120,55 @@ function pluginhub_widgets() {
 add_action( 'widgets_init', 'pluginhub_widgets' );
 
 /**
+ * Force PluginHub templates for WooCommerce product archives and singles
+ * (overrides WooCommerce's own archive/single templates for the catalog).
+ *
+ * @param string $template Resolved template path.
+ * @return string
+ */
+function pluginhub_product_templates( $template ) {
+	if ( ! pluginhub_has_woocommerce() ) {
+		return $template;
+	}
+	if ( is_post_type_archive( 'product' ) && ! is_tax() && ! is_cart() && ! is_checkout() && ! is_account_page() ) {
+		$candidate = PLUGINHUB_DIR . '/archive-product.php';
+		if ( file_exists( $candidate ) ) {
+			return $candidate;
+		}
+	}
+	if ( is_tax( 'product_cat' ) ) {
+		$candidate = PLUGINHUB_DIR . '/taxonomy-product_cat.php';
+		if ( file_exists( $candidate ) ) {
+			return $candidate;
+		}
+	}
+	if ( is_singular( 'product' ) ) {
+		$candidate = PLUGINHUB_DIR . '/single-product.php';
+		if ( file_exists( $candidate ) ) {
+			return $candidate;
+		}
+	}
+	return $template;
+}
+add_filter( 'template_include', 'pluginhub_product_templates', 99 );
+
+/**
+ * Nav menu fallback when no menu is assigned (lists shop + pages).
+ */
+function pluginhub_nav_fallback() {
+	echo '<ul class="menu">';
+	if ( class_exists( 'WooCommerce' ) ) {
+		printf(
+			'<li><a href="%1$s">%2$s</a></li>',
+			esc_url( pluginhub_shop_url() ),
+			esc_html__( 'Plugins', 'pluginhub' )
+		);
+	}
+	wp_list_pages( array( 'title_li' => '' ) );
+	echo '</ul>';
+}
+
+/**
  * Declare WooCommerce support.
  */
 function pluginhub_woocommerce_support() {
@@ -145,8 +194,8 @@ function pluginhub_body_classes( $classes ) {
 	if ( ! is_active_sidebar( 'sidebar-1' ) ) {
 		$classes[] = 'no-sidebar';
 	}
-	if ( is_singular( 'plugin' ) ) {
-		$classes[] = 'single-plugin-page';
+	if ( class_exists( 'WooCommerce' ) && is_singular( 'product' ) ) {
+		$classes[] = 'single-product-page';
 	}
 	return $classes;
 }
