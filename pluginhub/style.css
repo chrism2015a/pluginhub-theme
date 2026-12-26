@@ -1,0 +1,21 @@
+/*
+Theme Name: PluginHub
+Theme URI: https://pluginhub.example.com
+Author: PluginHub
+Author URI: https://pluginhub.example.com
+Description: A modern WordPress theme for stores and marketplaces that sell WordPress and WooCommerce plugins. Features a plugin directory, product grids, category filters, pricing tables, and full WooCommerce integration.
+Version: 1.0.0
+Requires at least: 6.0
+Tested up to: 6.7
+Requires PHP: 7.4
+License: GNU General Public License v2 or later
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: pluginhub
+Tags: e-commerce, custom-menu, custom-logo, featured-images, translation-ready
+*/
+
+/* ------------------------------------------------------------------
+   The theme loads its real styles from assets/css/main.css.
+   This header is required by WordPress; keep it in sync with
+   functions.php (PLUGINHUB_VERSION) and README.md.
+------------------------------------------------------------------ */
