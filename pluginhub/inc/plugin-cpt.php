@@ -71,6 +71,7 @@ function pluginhub_plugin_metabox_render( $post ) {
 		'_pluginhub_rating'   => array( __( 'Rating (0-5)', 'pluginhub' ), 'text' ),
 		'_pluginhub_installs' => array( __( 'Installs (e.g. 10,000+)', 'pluginhub' ), 'text' ),
 		'_pluginhub_updated'  => array( __( 'Last updated (display string)', 'pluginhub' ), 'text' ),
+		'_pluginhub_featured' => array( __( 'Featured (show on home page)', 'pluginhub' ), 'checkbox' ),
 		'_pluginhub_docs_url' => array( __( 'Documentation URL', 'pluginhub' ), 'url' ),
 		'_pluginhub_demo_url' => array( __( 'Live demo URL', 'pluginhub' ), 'url' ),
 	);
@@ -80,7 +81,13 @@ function pluginhub_plugin_metabox_render( $post ) {
 		$value = get_post_meta( $post->ID, $key, true );
 		echo '<tr><th scope="row"><label for="' . esc_attr( $key ) . '">' . esc_html( $config[0] ) . '</label></th><td>';
 
-		if ( 'select' === $config[1] ) {
+		if ( 'checkbox' === $config[1] ) {
+			printf(
+				'<input type="checkbox" id="%1$s" name="%1$s" value="1" %2$s />',
+				esc_attr( $key ),
+				checked( $value, '1', false )
+			);
+		} elseif ( 'select' === $config[1] ) {
 			echo '<select id="' . esc_attr( $key ) . '" name="' . esc_attr( $key ) . '">';
 			foreach ( array( 'free', 'freemium', 'paid', 'subscription' ) as $option ) {
 				printf(
@@ -124,6 +131,13 @@ function pluginhub_plugin_metabox_save( $post_id ) {
 		if ( isset( $_POST[ $key ] ) ) {
 			update_post_meta( $post_id, $key, sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) );
 		}
+	}
+
+	// Checkbox: save '1' when checked, delete when not.
+	if ( isset( $_POST['_pluginhub_featured'] ) ) {
+		update_post_meta( $post_id, '_pluginhub_featured', '1' );
+	} else {
+		delete_post_meta( $post_id, '_pluginhub_featured' );
 	}
 }
 add_action( 'save_post_plugin', 'pluginhub_plugin_metabox_save' );

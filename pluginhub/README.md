@@ -4,7 +4,7 @@ A modern WordPress theme for sites that sell **WordPress and WooCommerce plugins
 
 ## Version
 
-**1.0.1** — keep these three in sync on every release:
+**1.1.0** — keep these three in sync on every release:
 
 | Location | Where |
 |---|---|
