@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *  - x.1.x : new features (new templates, options, integrations)
  *  - x.x.1 : minor changes and bug fixes
  */
-define( 'PLUGINHUB_VERSION', '1.3.0' );
+define( 'PLUGINHUB_VERSION', '1.3.1' );
 
 define( 'PLUGINHUB_DIR', get_template_directory() );
 define( 'PLUGINHUB_URI', get_template_directory_uri() );
@@ -156,15 +156,18 @@ add_filter( 'template_include', 'pluginhub_product_templates', 99 );
  * Nav menu fallback when no menu is assigned (lists shop + pages).
  */
 function pluginhub_nav_fallback() {
-	echo '<ul class="menu">';
+	echo '<ul class="site-nav__list">';
 	if ( class_exists( 'WooCommerce' ) ) {
 		printf(
-			'<li><a href="%1$s">%2$s</a></li>',
+			'<li class="menu-item"><a href="%1$s">%2$s</a></li>',
 			esc_url( pluginhub_shop_url() ),
-			esc_html__( 'Plugins', 'pluginhub' )
+			esc_html__( 'Shop', 'pluginhub' )
 		);
 	}
-	wp_list_pages( array( 'title_li' => '' ) );
+	wp_list_pages( array(
+		'title_li' => '',
+		'depth'    => 1,
+	) );
 	echo '</ul>';
 }
 
