@@ -181,3 +181,105 @@ function pluginhub_missing_woocommerce_notice() {
 	);
 }
 add_action( 'admin_notices', 'pluginhub_missing_woocommerce_notice' );
+
+/**
+ * Licence terms acceptance checkbox on the checkout order-reviews table.
+ *
+ * Digital goods are delivered immediately, so the customer waives the
+ * 14-day cancellation right under the Consumer Contracts Regulations 2013.
+ *
+ * Rendered via woocommerce_review_order_before_submit.
+ */
+function pluginhub_checkout_licence_terms() {
+        if ( ! is_checkout() ) {
+                return;
+        }
+        $value = isset( $_POST[ 'pluginhub_licence_terms' ] ) ? '1' : ''; // phpcs:ignore WordPress.Security.NonceVerification
+        ?>
+        <p class="form-row form-row-wide pluginhub-terms-validate pluginhub-licence-terms" >
+                <label class="pluginhub-licence-terms__label" for="pluginhub_licence_terms">
+                        <input type="checkbox" name="pluginhub_licence_terms" id="pluginhub_licence_terms" value="1" class="pluginhub-licence-terms__input" <?php checked( '1', $value ); ?> />
+                        <?php esc_html_e( 'I understand that my licence key will be delivered immediately and that I lose my right to cancel under the Consumer Contracts Regulations 2013.', 'pluginhub' ); ?> <span class="required">*</span>
+                </label>
+        </p>
+        <?php
+}
+
+/**
+ * Validate the licence terms checkbox on order review / processing.
+ *
+ * @param bool passed Whether the existing validation passed.
+ * @return bool
+ */
+function pluginhub_checkout_validate_licence_terms( $passed ) {
+        if ( ! is_checkout() ) {
+                return $passed;
+        }
+        $accepted = ! empty( $_POST[ 'pluginhub_licence_terms' ] ); // phpcs:ignore WordPress.Security.NonceVerification
+        if ( ! $accepted ) {
+                wc_add_notice(
+                        __( 'You must accept the licence terms — that your licence key is delivered immediately and that you lose your right to cancel under the Consumer Contracts Regulations 2013 — before paying.', 'pluginhub' ),
+                        'error'
+                );
+                return false;
+        }
+        return $passed;
+}
+
+/**
+ * Store the acceptance on the order so it is auditable.
+ *
+ * @param int $order_id Order ID.
+ */
+function pluginhub_checkout_save_licence_terms( $order_id ) {
+        if ( ! empty( $_POST[ 'pluginhub_licence_terms' ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+                update_post_meta( $order_id, '_pluginhub_licence_terms_accepted', 'yes' );
+        }
+}
+
+/**
+ * jQuery gate: disable the Place order button until the checkbox is ticked.
+ * Server-side validation remains authoritative.
+ */
+function pluginhub_checkout_licence_terms_script() {
+        if ( ! is_checkout() || ! class_exists( 'WooCommerce' ) ) {
+                return;
+        }
+        wp_add_inline_script(
+                'wc-checkout',
+                "jQuery(function($){
+                        var $cb = $('#pluginhub_licence_terms');
+                        var $btn = $('#place_order');
+                        if (!$cb.length || !$btn.length) return;
+                        function sync(){
+                                var ok = $cb.is(':checked');
+                                $btn.prop('disabled', !ok).attr('aria-disabled', ok ? 'false' : 'true');
+                                $btn.toggleClass('pluginhub-place-order--blocked', !ok);
+                        }
+                        $cb.on('change', sync);
+                        sync();
+                });",
+                'after'
+        );
+}
+add_action( 'wp_enqueue_scripts', 'pluginhub_checkout_licence_terms_script', 99 );
+
+/**
+ * Hook the checkbox into the checkout extra fields area (before order button).
+ */
+add_action( 'woocommerce_review_order_before_submit', 'pluginhub_checkout_licence_terms' );
+
+/**
+ * Hook the server-side validation into checkout validation.
+ *
+ * @param bool $passed Passed value.
+ * @return bool
+ */
+add_filter( 'woocommerce_checkout_process', 'pluginhub_checkout_validate_licence_terms' );
+
+/**
+ * Save acceptance to the order.
+ *
+ * @param int $order_id Order ID.
+ */
+add_action( 'woocommerce_checkout_create_order', 'pluginhub_checkout_save_licence_terms' );

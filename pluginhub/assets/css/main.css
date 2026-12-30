@@ -580,3 +580,33 @@ a:hover { color: var(--ph-primary-dark); }
 	.ph-section { padding: 48px 0; }
 	.ph-article__title, .ph-plugin__title { font-size: 28px; }
 }
+/* Checkout: licence terms acceptance --------------------------------------- */
+.pluginhub-licence-terms {
+        margin: 0 0 16px;
+        padding: 12px 14px;
+        background: rgba(124, 58, 237, 0.05);
+        border: 1px solid var(--ph-line);
+        border-radius: 10px;
+}
+.pluginhub-licence-terms__label {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--ph-ink-soft);
+        cursor: pointer;
+}
+.pluginhub-licence-terms__input {
+        margin-top: 3px;
+        flex-shrink: 0;
+        width: 16px;
+        height: 16px;
+        accent-color: var(--ph-primary);
+}
+#place_order.pluginhub-place-order--blocked,
+#place_order.pluginhub-place-order--blocked:hover {
+        opacity: 0.5;
+        cursor: not-allowed;
+        box-shadow: none;
+}
