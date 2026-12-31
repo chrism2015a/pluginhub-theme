@@ -1,0 +1,4 @@
+@font-face{font-family:Archivo;src:url(../fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+body{font-family:Archivo,"Helvetica Neue",Arial,sans-serif;font-size:17px;line-height:1.6;color:#21123f}
+h1,h2,h3{font-weight:700;line-height:1.15}
+a{color:#5b2bc7}
